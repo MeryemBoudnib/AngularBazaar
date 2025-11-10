@@ -1,0 +1,106 @@
+<div class="container-fluid mt-3">
+    <div class="row">
+
+        <!-- Colonne pour la liste des produits -->
+        <div [ngClass]="isSidepanelVisible ? 'col-8' : 'col-12'">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <span>Product List</span>
+                    <button class="btn btn-sm btn-success" (click)="openNewProductPanel()">New Product</button>
+                </div>
+                <div class="card-body">
+                    <!-- Barre de recherche -->
+                    <div class="p-3 border-bottom">
+                        <input type="text" [formControl]="searchControl" class="form-control" placeholder="Rechercher un produit...">
+                    </div>
+
+                    <!-- Grille des produits -->
+                    <div class="row g-3 pt-3">
+                        <!-- Indicateur de chargement -->
+                        <div *ngIf="isLoading" class="col-12 text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Chargement...</span>
+                            </div>
+                            <p class="mt-2 text-muted">Chargement des produits...</p>
+                        </div>
+
+                        <div *ngIf="!isLoading && productlist.length === 0" class="col-12 text-center text-muted">
+                            <p>Aucun produit trouvé.</p>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-3" *ngFor="let product of productlist">
+                           <app-product-card 
+                                [product]="product" 
+                                (editClicked)="onEdit($event)"
+                                (addToCartClicked)="handleAddToCart($event)">
+                           </app-product-card>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Colonne pour le formulaire (panneau latéral) -->
+        <div class="col-4" *ngIf="isSidepanelVisible">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <span>{{ productForm.get('productId')?.value === 0 ? 'New Product' : 'Edit Product' }}</span>
+                    <button class="btn btn-sm btn-danger" (click)="closeSidepannel()">Close</button>
+                </div>
+                <div class="card-body">
+                    <form [formGroup]="productForm">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label>SKU</label>
+                                <input type="text" formControlName="productSku" class="form-control">
+                                <div *ngIf="productForm.get('productSku')?.invalid && productForm.get('productSku')?.touched" class="text-danger small">Le SKU est requis.</div>
+                            </div>
+                            <div class="col-6">
+                                <label>Name</label>
+                                <input type="text" formControlName="productName" class="form-control">
+                                <div *ngIf="productForm.get('productName')?.hasError('required') && productForm.get('productName')?.touched" class="text-danger small">Le nom est requis.</div>
+                                <div *ngIf="productForm.get('productName')?.hasError('minlength') && productForm.get('productName')?.touched" class="text-danger small">Le nom doit avoir au moins {{ productForm.get('productName')?.errors?.['minlength']?.requiredLength }} caractères.</div>
+                            </div>
+                            <div class="col-6">
+                                <label>Short Name</label>
+                                <input type="text" formControlName="productShortName" class="form-control">
+                            </div>
+                            <div class="col-6">
+                                <label>Price</label>
+                                <input type="number" formControlName="productPrice" class="form-control">
+                                <div *ngIf="productForm.get('productPrice')?.hasError('required') && productForm.get('productPrice')?.touched" class="text-danger small">Le prix est requis.</div>
+                                <div *ngIf="productForm.get('productPrice')?.hasError('min') && productForm.get('productPrice')?.touched" class="text-danger small">Le prix doit être positif.</div>
+                            </div>
+                            <div class="col-6">
+                                <label>Category</label>
+                                <select formControlName="categoryId" class="form-control">
+                                    <option [ngValue]="0" disabled>-- Select --</option>
+                                    <option *ngFor="let c of categorylist" [ngValue]="c.categoryId">{{ c.categoryName }}</option>
+                                </select>
+                                <div *ngIf="productForm.get('categoryId')?.hasError('required') && productForm.get('categoryId')?.touched" class="text-danger small">La catégorie est requise.</div>
+                                <div *ngIf="productForm.get('categoryId')?.hasError('min') && productForm.get('categoryId')?.touched" class="text-danger small">Veuillez sélectionner une catégorie valide.</div>
+                            </div>
+                            <div class="col-6">
+                                <label>Delivery Time Span</label>
+                                <input type="text" formControlName="deliveryTimeSpan" class="form-control">
+                            </div>
+                            <div class="col-12">
+                                <label>Image URL</label>
+                                <input type="text" formControlName="productImageUrl" class="form-control">
+                            </div>
+                            <div class="col-12">
+                                <label>Description</label>
+                                <textarea formControlName="productDescription" class="form-control" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <button *ngIf="productForm.get('productId')?.value === 0" class="btn btn-success" (click)="createproduct()" [disabled]="productForm.invalid">Create Product</button>
+                            <button *ngIf="productForm.get('productId')?.value !== 0" class="btn btn-warning" (click)="updateProduct()" [disabled]="productForm.invalid">Update Product</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

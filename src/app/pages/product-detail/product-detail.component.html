@@ -1,0 +1,40 @@
+<!-- 
+  CONCEPT : Gestion des Données Asynchrones avec *ngIf
+  Ce conteneur ne s'affichera que lorsque la variable 'product' ne sera plus 'undefined'
+  (c'est-à-dire, après que la réponse du serveur soit arrivée et ait été assignée).
+  Cela évite les erreurs du type "Cannot read properties of undefined (reading 'productName')".
+-->
+<div *ngIf="product; else loading" class="container mt-4">
+  <div class="card">
+    <div class="row g-0">
+      <div class="col-md-4">
+        <img [src]="product.productImageUrl" class="img-fluid rounded-start" [alt]="product.productName" [title]="product.productName">
+      </div>
+      <div class="col-md-8">
+        <div class="card-body">
+          <h2 class="card-title">{{ product.productName }}</h2>
+          <p class="text-muted">{{ product.categoryName }} | SKU: {{ product.productSku }}</p>
+          <hr>
+          <p class="card-text">{{ product.productDescription }}</p>
+          <h3 class="my-3">{{ product.productPrice | currency:'EUR' }}</h3>
+          
+          
+          
+          <a routerLink="/admin/products" class="btn btn-outline-secondary ms-2">
+            Retour à la liste
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 
+  Ce bloc s'affiche PENDANT que les données sont en cours de chargement, 
+  car la condition *ngIf="product" est fausse.
+-->
+<ng-template #loading>
+  <div class="text-center mt-5">
+    <p>Chargement du produit...</p>
+  </div>
+</ng-template>
